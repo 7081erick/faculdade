@@ -1,0 +1,52 @@
+name: CI - Build e testes do MVP
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-testes:
+    name: Build e testes - Python 3.13
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter codigo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Preparar Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Build - compilar modulos Python
+        run: |
+          python -m pip check
+          python -m compileall -q mvp
+      - name: Testes unitarios e de integracao com cobertura
+        run: python tools/relatorio_testes.py
+      - name: Verificar cobertura minima de 80 por cento
+        run: python -m coverage report --fail-under=80
+      - name: Registrar resumo da execucao
+        env:
+          COMMIT_VERIFICADO: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          dados = json.loads(Path('Evidencias_Testes/coverage.json').read_text())
+          cobertura = dados['totals']['percent_covered_display']
+          log = Path('Evidencias_Testes/execucao.txt').read_text()
+          resultado = log[log.index('Ran '):].strip()
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as resumo:
+              resumo.write('## Build e testes aprovados\n\n')
+              resumo.write('Commit: `' + os.environ['COMMIT_VERIFICADO'] + '`\n\n')
+              resumo.write('Build: dependencias verificadas e modulos Python compilados.\n\n')
+              resumo.write('Cobertura de linhas Python: **' + cobertura + '%**.\n\n')
+              resumo.write('```text\n' + resultado + '\n```\n')
+          PY

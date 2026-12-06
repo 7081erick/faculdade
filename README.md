@@ -97,7 +97,10 @@ revisar atualizações de segurança antes da hospedagem e mensalmente.
 
 ## Limites desta entrega
 
-- Ainda não há CI nem validação externa realizados. A auto-revisão será registrada em pull request.
+- A CI está configurada em `.github/workflows/ci.yml` para push e pull request:
+  instala dependências, verifica a compilação dos módulos, executa os testes
+  e exige cobertura mínima de 80%. Os resultados ficam no GitHub Actions.
+  A validação externa ainda não foi realizada.
 - O bloqueio após cinco falhas de login dura 15 minutos e fica em memória:
   é reiniciado com o processo. Não usar múltiplas instâncias sem adaptar esse controle.
 - Sair limpa a sessão do navegador; revogação imediata de um cookie previamente
