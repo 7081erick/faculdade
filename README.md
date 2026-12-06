@@ -55,10 +55,22 @@ Não inserir dados pessoais das famílias no destino.
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
-São 16 testes cobrindo movimentações, datas, quantidades inválidas,
+São 19 testes cobrindo movimentações, datas, quantidades inválidas,
 duplicidade, saídas simultâneas, login, autorização, CSRF, conteúdo HTML,
 preservação do preenchimento, backup, paginação e filtro por lote. Os bancos de teste são temporários.
 Os testes não substituem validação com usuários ou auditoria de segurança.
+
+Para medir a cobertura das linhas Python de todos os módulos de `mvp`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe tools\relatorio_testes.py
+```
+
+O comando executa os testes com Coverage.py e salva saída original, resumo,
+dados JSON e relatório HTML em `Evidencias_Testes/`. A medição local desta
+entrega foi de 86% (202 de 236 linhas executáveis), com 19 testes aprovados.
+Essa porcentagem não mede cobertura de HTML/CSS nem comprova ausência de erros.
 
 ## Backup e implantação
 
