@@ -12,6 +12,7 @@ da organização. A contribuição proposta está relacionada ao ODS 2.
 
 - `mvp/app.py`: rotas, autenticação e configuração.
 - `mvp/estoque.py`: regras de movimentação e validação.
+- `mvp/consultas.py`: consultas de estoque, lotes e histórico usadas pelas telas.
 - `mvp/storage.py` e `schema.sql`: persistência e backup.
 - `mvp/templates/` e `mvp/static/`: interface responsiva sem JavaScript obrigatório.
 - `tests/`: testes unitários e de integração com dados fictícios.
@@ -54,9 +55,9 @@ Não inserir dados pessoais das famílias no destino.
 .\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
-São 14 testes cobrindo movimentações, datas, quantidades inválidas,
+São 16 testes cobrindo movimentações, datas, quantidades inválidas,
 duplicidade, saídas simultâneas, login, autorização, CSRF, conteúdo HTML,
-preservação do preenchimento e backup. Os bancos de teste são temporários.
+preservação do preenchimento, backup, paginação e filtro por lote. Os bancos de teste são temporários.
 Os testes não substituem validação com usuários ou auditoria de segurança.
 
 ## Backup e implantação
@@ -84,7 +85,7 @@ revisar atualizações de segurança antes da hospedagem e mensalmente.
 
 ## Limites desta entrega
 
-- Ainda não há CI, pull request nem validação externa realizados.
+- Ainda não há CI nem validação externa realizados. A auto-revisão será registrada em pull request.
 - O bloqueio após cinco falhas de login dura 15 minutos e fica em memória:
   é reiniciado com o processo. Não usar múltiplas instâncias sem adaptar esse controle.
 - Sair limpa a sessão do navegador; revogação imediata de um cookie previamente

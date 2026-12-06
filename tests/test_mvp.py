@@ -135,6 +135,27 @@ class TestMVP(unittest.TestCase):
         backup(self.banco,destino)
         self.assertEqual(estoque.consultar(destino,'SELECT saldo FROM lotes')[0]['saldo'],10000)
 
+    def test_paginacao_nao_repete_alimentos(self):
+        for numero in range(21):
+            estoque.cadastrar_alimento(self.banco,f'item-{numero:02d}','unidade')
+        self.login()
+        primeira = self.client.get('/').get_data(as_text=True)
+        segunda = self.client.get('/?pagina=2').get_data(as_text=True)
+        self.assertIn('item-18',primeira)
+        self.assertNotIn('item-19',primeira)
+        self.assertIn('item-19',segunda)
+        self.assertNotIn('item-18',segunda)
+        self.assertIn('Próxima',primeira)
+        self.assertNotIn('Próxima',segunda)
+
+    def test_historico_filtrado_nao_mistura_lotes(self):
+        outro = estoque.entrada(self.banco,1,self.alimento,1234,self.hoje.isoformat(),(self.hoje+timedelta(days=40)).isoformat())
+        estoque.saida(self.banco,1,self.lote,500,'Destino do primeiro lote','distribuicao')
+        self.login()
+        html = self.client.get(f'/historico?lote={outro}').get_data(as_text=True)
+        self.assertIn('1234',html)
+        self.assertNotIn('Destino do primeiro lote',html)
+
 
 if __name__=='__main__':
     unittest.main()
