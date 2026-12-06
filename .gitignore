@@ -7,3 +7,4 @@ instance/
 *.sqlite*
 .coverage
 htmlcov/
+Evidencias_Testes/

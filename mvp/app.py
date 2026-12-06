@@ -12,6 +12,7 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 from . import estoque
+from .consultas import TAMANHO_PAGINA, pagina_estoque, lotes_disponiveis, pagina_historico
 from .storage import conectar, iniciar, backup
 
 
@@ -90,8 +91,8 @@ def create_app(config=None):
     @protegido
     def estoque_pagina():
         pagina = max(1, request.args.get('pagina',1,type=int))
-        alimentos = estoque.consultar(caminho(), 'SELECT a.id,a.nome,a.unidade,COALESCE(SUM(l.saldo),0) AS saldo FROM alimentos a LEFT JOIN lotes l ON l.alimento_id=a.id GROUP BY a.id ORDER BY a.nome LIMIT 21 OFFSET ?', ((pagina-1)*20,))
-        return render_template('tela.html', tela='estoque', dados={}, alimentos=alimentos[:20], pagina=pagina, proxima=len(alimentos)>20)
+        alimentos = pagina_estoque(caminho(), pagina)
+        return render_template('tela.html', tela='estoque', dados={}, alimentos=alimentos[:TAMANHO_PAGINA], pagina=pagina, proxima=len(alimentos)>TAMANHO_PAGINA)
 
     @app.route('/alimentos', methods=['GET','POST'])
     @protegido
@@ -129,7 +130,7 @@ def create_app(config=None):
                 return redirect(url_for('historico'))
             except ValueError as erro:
                 flash(str(erro))
-        lotes = estoque.consultar(caminho(), 'SELECT l.*,a.nome,a.unidade FROM lotes l JOIN alimentos a ON a.id=l.alimento_id WHERE saldo>0 ORDER BY validade,l.id')
+        lotes = lotes_disponiveis(caminho())
         return render_template('tela.html', tela='saida', dados=request.form, lotes=lotes, hoje=date.today().isoformat())
 
     @app.get('/historico')
@@ -137,8 +138,8 @@ def create_app(config=None):
     def historico():
         pagina = max(1, request.args.get('pagina',1,type=int))
         lote_id = request.args.get('lote',type=int)
-        registros = estoque.consultar(caminho(), 'SELECT m.*,a.nome,a.unidade,l.validade,l.saldo,u.nome AS responsavel FROM movimentacoes m JOIN lotes l ON l.id=m.lote_id JOIN alimentos a ON a.id=l.alimento_id JOIN usuarios u ON u.id=m.usuario_id WHERE (? IS NULL OR m.lote_id=?) ORDER BY m.id DESC LIMIT 21 OFFSET ?', (lote_id,lote_id,(pagina-1)*20))
-        return render_template('tela.html', tela='historico', dados={}, registros=registros[:20], pagina=pagina, proxima=len(registros)>20, lote_id=lote_id)
+        registros = pagina_historico(caminho(), pagina, lote_id)
+        return render_template('tela.html', tela='historico', dados={}, registros=registros[:TAMANHO_PAGINA], pagina=pagina, proxima=len(registros)>TAMANHO_PAGINA, lote_id=lote_id)
 
     @app.cli.command('iniciar-banco')
     def iniciar_banco():
